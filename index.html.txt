@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bubble Study - Estudia con animales marinos</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Quicksand&display=swap');
+    body {
+      margin: 0; background: #d0f0fd;
+      font-family: 'Quicksand', sans-serif;
+      color: #034f84;
+      overflow-x: hidden;
+      min-height: 100vh;
+      background-image:
+        url('https://i.imgur.com/ILG2P9p.png'), /* tortuga */
+        url('https://i.imgur.com/M0dJKVd.png'), /* pez */
+        url('https://i.imgur.com/J7uQk4u.png'), /* cangrejo */
+        url('https://i.imgur.com/3kpRhuw.png'); /* medusa */
+      background-repeat: no-repeat;
+      background-position: 10% 85%, 80% 10%, 20% 20%, 80% 80%;
+      background-size: 100px 100px, 80px 80px, 90px 90px, 120px 120px;
+    }
+    header {
+      background: #38a3a5;
+      text-align: center;
+      padding: 1.2em;
+      box-shadow: 0 4px 8px #1e5961aa;
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 2rem;
+      letter-spacing: 0.1em;
+      text-shadow: 1px 1px 3px #145055;
+    }
+    main {
+      max-width: 700px;
+      margin: 1em auto 3em;
+      background: #ffffffdd;
+      border-radius: 15px;
+      box-shadow: 0 8px 24px #16828f88;
+      padding: 1.4em 1.6em 2em;
+    }
+    label {
+      font-weight: 600;
+      font-size: 1.1em;
+      margin-top: 0.8em;
+      display: block;
+      color: #0a3b52;
+    }
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      margin-top: 0.3em;
+      font-size: 1rem;
+      padding: 0.7em 1em;
+      border-radius: 12px;
+      border: 2px solid #38a3a5;
+      font-family: 'Quicksand', sans-serif;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    input[type="file"] {
+      margin-top: 0.5em;
+      font-size: 1em;
+      color: #034f84;
+    }
+    button {
+      margin-top: 1.4em;
+      padding: 0.7em 1.8em;
+      font-size: 1.1em;
+      font-weight: 600;
+      border-radius: 20px;
+      border: none;
+      background: #38a3a5;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 5px 10px #1e5961cc;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background: #2d7e8b;
+    }
+    section#questions {
+      margin-top: 2em;
+    }
+    .question {
+      background: #c7f0f6;
+      border-radius: 12px;
+      padding: 0.8em 1em;
+      margin-bottom: 1em;
+      box-shadow: inset 0 2px 4px #22a3b399;
+    }
+    .question p {
+      margin: 0.3em 0;
+      font-weight: 600;
+      font-size: 1.1em;
+      color: #034f84;
+    }
+    .question input {
+      width: 100%;
+      border-radius: 12px;
+      border: 2px solid #2b778b;
+      padding: 0.5em 0.8em;
+      font-size: 1em;
+      font-family: 'Quicksand', sans-serif;
+      box-sizing: border-box;
+      outline-offset: 2px;
+    }
+    .correct {
+      color: #1a8703;
+      font-weight: 700;
+      margin-top: 0.3em;
+    }
+    .incorrect {
+      color: #b20202;
+      font-weight: 700;
+      margin-top: 0.3em;
+    }
+    footer {
+      text-align: center;
+      margin-top: 3em;
+      font-size: 0.9em;
+      color: #145055cc;
+    }
+    /* burbujas animadas */
+    .bubble {
+      position: fixed;
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: rise 8s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes rise {
+      0% { transform: translateY(100vh) scale(0.5); opacity: 0.8; }
+      100% { transform: translateY(-50px) scale(1); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bubble Study 🌊🐠</h1>
+  </header>
+  <main>
+    <label for="notes">Escribe o pega tus apuntes aquí:</label>
+    <textarea id="notes" placeholder="Ejemplo: Los tiburones son peces cartilaginosos..."></textarea>
+
+    <label for="fileInput">O sube una foto (solo texto claro):</label>
+    <input type="file" id="fileInput" accept="image/*" />
+
+    <button id="generateBtn">Generar preguntas</button>
+
+    <section id="questions" aria-live="polite"></section>
+  </main>
+  <footer>
+    Bubble Study © 2025 - Estudia con el océano
+  </footer>
+
+  <script>
+    // Burbujas animadas aleatorias
+    function createBubble() {
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.style.width = bubble.style.height = (10 + Math.random() * 30) + 'px';
+      bubble.style.left = Math.random() * window.innerWidth + 'px';
+      bubble.style.animationDuration = (5 + Math.random() * 6) + 's';
+      document.body.appendChild(bubble);
+      setTimeout(() => bubble.remove(), 11000);
+    }
+    setInterval(createBubble, 600);
+
+    // Generación simple de preguntas cloze (vaciar palabra)
+    function generateQuestions(text) {
+      if (!text.trim()) return [];
+      const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+      const questions = [];
+      for (let i = 0; i < Math.min(5, sentences.length); i++) {
+        const sentence = sentences[i].trim();
+        const words = sentence.split(/\s+/).filter(w => w.length > 4);
+        if (!words.length) continue;
+        const wordToBlank = words[Math.floor(Math.random() * words.length)];
+        const prompt = sentence.replace(new RegExp(`\\b${wordToBlank}\\b`), '_____');
+        questions.push({ prompt, answer: wordToBlank });
+      }
+      return questions;
+    }
+
+    const notesArea = document.getElementById('notes');
+    const fileInput = document.getElementById('fileInput');
+    const generateBtn = document.getElementById('generateBtn');
+    const questionsSection = document.getElementById('questions');
+
+    // Mostrar preguntas y manejar respuestas
+    function showQuestions(questions) {
+      questionsSection.innerHTML = '';
+      questions.forEach((q, i) => {
+        const div = document.createElement('div');
+        div.className = 'question';
+        div.innerHTML = `<p>${i+1}. ${q.prompt}</p><input type="text" aria-label="Respuesta para pregunta ${i+1}" />`;
+        questionsSection.appendChild(div);
+        const input = div.querySelector('input');
+        input.addEventListener('input', () => {
+          if (input.value.trim().toLowerCase() === q.answer.toLowerCase()) {
+            input.classList.add('correct');
+            input.classList.remove('incorrect');
+            if (!div.querySelector('.correct-msg')) {
+              const msg = document.createElement('div');
+              msg.textContent = '¡Correcto! ✅';
+              msg.className = 'correct';
+              div.appendChild(msg);
+            }
+          } else {
+            input.classList.remove('correct');
+            input.classList.add('incorrect');
+            const msg = div.querySelector('.correct-msg');
+            if (msg) msg.remove();
+          }
+        });
+      });
+    }
+
+    generateBtn.addEventListener('click', () => {
+      const text = notesArea.value;
+      if (!text.trim()) {
+        alert('Por favor, escribe o pega algunos apuntes para generar preguntas.');
+        return;
+      }
+      const questions = generateQuestions(text);
+      if (!questions.length) {
+        questionsSection.innerHTML = '<p>No se pudieron generar preguntas con ese texto.</p>';
+        return;
+      }
+      showQuestions(questions);
+    });
+
+    // Manejo básico de OCR con Tesseract.js (opcional)
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        alert('Por favor, sube solo imágenes para OCR.');
+        return;
+      }
+      // Cargar Tesseract.js solo si el usuario sube una imagen
+      if (!window.Tesseract) {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js';
+        document.body.appendChild(script);
+        await new Promise(res => script.onload = res);
+      }
+      notesArea.value += '\n\n[Procesando OCR, espera unos segundos...]';
+      try {
+        const { data: { text } } = await Tesseract.recognize(file, 'spa');
+        notesArea.value = notesArea.value.replace('\n\n[Procesando OCR, espera unos segundos...]', '\n\n' + text);
+      } catch {
+        alert('No se pudo extraer texto de la imagen.');
+        notesArea.value = notesArea.value.replace('\n\n[Procesando OCR, espera unos segundos...]', '');
+      }
+    });
+  </script>
+</body>
+</html>
